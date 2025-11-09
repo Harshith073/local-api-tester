@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local API Tester - Offline Testing Tool</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 Local API Tester</h1>
+            <p>Offline REST API Testing Tool for Developers</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Request Configuration -->
+            <div class="request-panel">
+                <h2>Request Configuration</h2>
+
+                <div class="mode-selector">
+                    <button class="mode-btn active" onclick="switchMode('endpoint')">Test Endpoint</button>
+                    <button class="mode-btn" onclick="switchMode('mock')">Test Mock Data</button>
+                </div>
+
+                <!-- Endpoint Mode -->
+                <div id="endpoint-mode" class="mode-content">
+                    <div class="form-group">
+                        <label>Method</label>
+                        <select id="method" class="form-control">
+                            <option value="GET">GET</option>
+                            <option value="POST">POST</option>
+                            <option value="PUT">PUT</option>
+                            <option value="DELETE">DELETE</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>URL</label>
+                        <input type="text" id="url" class="form-control" placeholder="http://localhost:3000/api/endpoint" value="http://localhost:3000/api/users">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Headers (JSON)</label>
+                        <textarea id="headers" class="form-control" rows="3" placeholder='{"Content-Type": "application/json"}'>{
+  "Content-Type": "application/json"
+}</textarea>
+                    </div>
+
+                    <div class="form-group" id="body-group">
+                        <label>Request Body (JSON)</label>
+                        <textarea id="body" class="form-control" rows="5" placeholder='{"key": "value"}'>{
+  "name": "John Doe",
+  "email": "john@example.com"
+}</textarea>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="sendRequest()">Send Request</button>
+                </div>
+
+                <!-- Mock Mode -->
+                <div id="mock-mode" class="mode-content" style="display: none;">
+                    <div class="form-group">
+                        <label>Mock File</label>
+                        <select id="mock-file" class="form-control">
+                            <option value="">Select a mock file...</option>
+                        </select>
+                        <button class="btn btn-secondary" onclick="refreshMockFiles()" style="margin-top: 10px;">Refresh Files</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Method (for logging)</label>
+                        <select id="mock-method" class="form-control">
+                            <option value="GET">GET</option>
+                            <option value="POST">POST</option>
+                            <option value="PUT">PUT</option>
+                            <option value="DELETE">DELETE</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="sendMockRequest()">Test Mock</button>
+                    <button class="btn btn-secondary" onclick="showCreateMockModal()">Create New Mock</button>
+                </div>
+            </div>
+
+            <!-- Response Panel -->
+            <div class="response-panel">
+                <h2>Response</h2>
+
+                <div id="response-container" class="response-container">
+                    <div class="placeholder">
+                        <p>Send a request to see the response here</p>
+                    </div>
+                </div>
+
+                <div id="response-content" style="display: none;">
+                    <div class="response-header">
+                        <div class="status-line">
+                            <span>Status: <span id="status-code" class="status-badge"></span></span>
+                            <span>Time: <span id="response-time" class="time-badge"></span></span>
+                        </div>
+                    </div>
+
+                    <div class="tabs">
+                        <button class="tab-btn active" onclick="switchTab('body')">Body</button>
+                        <button class="tab-btn" onclick="switchTab('headers')">Headers</button>
+                    </div>
+
+                    <div id="body-tab" class="tab-content active">
+                        <pre id="response-body"></pre>
+                    </div>
+
+                    <div id="headers-tab" class="tab-content">
+                        <pre id="response-headers"></pre>
+                    </div>
+
+                    <div class="log-info">
+                        <small>Logged to: <span id="log-file"></span></small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Logs -->
+        <div class="logs-section">
+            <h2>Recent Request Logs</h2>
+            <button class="btn btn-secondary" onclick="loadRecentLogs()">Refresh Logs</button>
+            <div id="logs-list" class="logs-list"></div>
+        </div>
+    </div>
+
+    <!-- Create Mock Modal -->
+    <div id="create-mock-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeCreateMockModal()">&times;</span>
+            <h2>Create Mock JSON File</h2>
+
+            <div class="form-group">
+                <label>Filename</label>
+                <input type="text" id="new-mock-filename" class="form-control" placeholder="my-mock-data.json">
+            </div>
+
+            <div class="form-group">
+                <label>JSON Content</label>
+                <textarea id="new-mock-content" class="form-control" rows="10" placeholder='{"key": "value"}'>{
+  "users": [
+    {"id": 1, "name": "John Doe"},
+    {"id": 2, "name": "Jane Smith"}
+  ]
+}</textarea>
+            </div>
+
+            <button class="btn btn-primary" onclick="createMockFile()">Create Mock File</button>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
